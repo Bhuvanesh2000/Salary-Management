@@ -17,3 +17,5 @@ gem "rack-cors"
 group :development, :test do
   gem "debug", platforms: %i[ mri ], require: "debug/prelude"
 end
+
+gem "acts_as_paranoid"
