@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Box } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import AddEmployeeModal from './AddEmployeeModal';
+import EditEmployeeModal from './EditEmployeeModal';
 
 function App() {
   const columns = [
@@ -24,12 +25,31 @@ function App() {
         }).format(params.value);
       }
     },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 100,
+      sortable: false,
+      renderCell: (params) => (
+        <button
+          onClick={() => {
+            setSelectedEmployee(params.row);
+            setIsEditModalOpen(true);
+          }}
+          className="text-indigo-400 hover:text-indigo-300 font-medium px-3 rounded transition-colors"
+        >
+          Edit
+        </button>
+      )
+    }
   ];
 
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [paginationModel, setPaginationModel] = useState({
     page: 0,
     pageSize: 10,
@@ -133,6 +153,20 @@ function App() {
         isOpen={isModalOpen} 
         onClose={() => setIsModalOpen(false)} 
         onSuccess={handleModalSuccess} 
+      />
+
+      <EditEmployeeModal 
+        isOpen={isEditModalOpen} 
+        onClose={() => {
+          setIsEditModalOpen(false);
+          setSelectedEmployee(null);
+        }} 
+        onSuccess={() => {
+          setIsEditModalOpen(false);
+          setSelectedEmployee(null);
+          fetchEmployees();
+        }}
+        employee={selectedEmployee}
       />
     </div>
   );

@@ -151,6 +151,9 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.2-x86_64-linux-musl)
       racc (~> 1.4)
+    paper_trail (17.0.0)
+      activerecord (>= 7.1)
+      request_store (~> 1.4)
     pg (1.6.3)
     pg (1.6.3-aarch64-linux)
     pg (1.6.3-aarch64-linux-musl)
@@ -217,6 +220,8 @@ GEM
       tsort
     reline (0.6.3)
       io-console (~> 0.5)
+    request_store (1.7.0)
+      rack (>= 1.4)
     securerandom (0.4.1)
     solid_cache (1.0.10)
       activejob (>= 7.2)
@@ -258,6 +263,7 @@ DEPENDENCIES
   acts_as_paranoid
   bootsnap
   debug
+  paper_trail
   pg (~> 1.1)
   puma (>= 5.0)
   rack-cors

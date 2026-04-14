@@ -8,7 +8,7 @@ class EmployeesController < ApplicationController
     offset = page * page_size
 
     # Ensure stable pagination by adding an explicit order
-    @employees = Employee.order(created_at: :desc).offset(offset).limit(page_size)
+    @employees = Employee.order(id: :asc).offset(offset).limit(page_size)
     total_count = Employee.count
 
     render json: {
@@ -70,9 +70,11 @@ class EmployeesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def employee_params
-      params.require(:employee).permit(
-        :full_name, :email, :job_title, :department,
+      permitted = [
+        :full_name, :job_title, :department,
         :country, :currency, :grade, :salary
-      )
+      ]
+      permitted << :email if action_name == 'create'
+      params.require(:employee).permit(permitted)
     end
 end

@@ -1,5 +1,6 @@
 class Employee < ApplicationRecord
   acts_as_paranoid
+  has_paper_trail
 
   validates :hash_id, presence: true, uniqueness: true
   validates :full_name, presence: true

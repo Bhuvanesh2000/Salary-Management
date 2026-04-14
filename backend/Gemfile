@@ -19,3 +19,4 @@ group :development, :test do
 end
 
 gem "acts_as_paranoid"
+gem "paper_trail"
