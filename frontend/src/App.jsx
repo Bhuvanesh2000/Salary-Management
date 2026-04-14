@@ -28,18 +28,26 @@ function App() {
     {
       field: 'actions',
       headerName: 'Actions',
-      width: 100,
+      width: 150,
       sortable: false,
       renderCell: (params) => (
-        <button
-          onClick={() => {
-            setSelectedEmployee(params.row);
-            setIsEditModalOpen(true);
-          }}
-          className="text-indigo-400 hover:text-indigo-300 font-medium px-3 rounded transition-colors"
-        >
-          Edit
-        </button>
+        <div className="flex gap-2 items-center h-full">
+          <button
+            onClick={() => {
+              setSelectedEmployee(params.row);
+              setIsEditModalOpen(true);
+            }}
+            className="text-indigo-400 hover:text-indigo-300 font-medium px-2 rounded transition-colors"
+          >
+            Edit
+          </button>
+          <button
+            onClick={() => handleDelete(params.row.id)}
+            className="text-red-400 hover:text-red-300 font-medium px-2 rounded transition-colors"
+          >
+            Delete
+          </button>
+        </div>
       )
     }
   ];
@@ -84,6 +92,23 @@ function App() {
   const handleModalSuccess = () => {
     setIsModalOpen(false);
     fetchEmployees(); // Immediately reload data when a new employee is added
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this employee?')) return;
+    
+    try {
+      const response = await fetch(`http://localhost:5124/employees/${id}`, {
+        method: 'DELETE',
+      });
+      
+      if (!response.ok) throw new Error('Failed to delete employee');
+      
+      fetchEmployees();
+    } catch (error) {
+      console.error('Error deleting employee:', error);
+      alert('Error deleting employee.');
+    }
   };
 
   return (
