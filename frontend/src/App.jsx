@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Box } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
+import AddEmployeeModal from './AddEmployeeModal';
 
 function App() {
   const columns = [
@@ -127,6 +128,12 @@ function App() {
           </div>
         </div>
       </main>
+
+      <AddEmployeeModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSuccess={handleModalSuccess} 
+      />
     </div>
   );
 }

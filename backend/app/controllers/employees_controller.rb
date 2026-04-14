@@ -19,6 +19,19 @@ class EmployeesController < ApplicationController
     }
   end
 
+  # GET /metadata
+  def metadata
+    job_titles = File.read(Rails.root.join('db', 'job_titles.txt')).split("\n").map(&:strip).reject(&:empty?)
+    departments = File.read(Rails.root.join('db', 'departments.txt')).split("\n").map(&:strip).reject(&:empty?)
+    countries = File.read(Rails.root.join('db', 'country.txt')).split("\n").map(&:strip).reject(&:empty?)
+
+    render json: {
+      job_titles: job_titles,
+      departments: departments,
+      countries: countries
+    }
+  end
+
   # GET /employees/1
   def show
     render json: @employee
@@ -57,6 +70,9 @@ class EmployeesController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def employee_params
-      params.fetch(:employee, {})
+      params.require(:employee).permit(
+        :full_name, :email, :job_title, :department,
+        :country, :currency, :grade, :salary
+      )
     end
 end

@@ -11,4 +11,11 @@ class Employee < ApplicationRecord
   validates :currency, presence: true
   validates :salary, presence: true, numericality: { greater_than_or_equal_to: 0 }
 
+  before_validation :set_hash_id, on: :create
+
+  private
+
+  def set_hash_id
+    self.hash_id ||= SecureRandom.urlsafe_base64(10)
+  end
 end
