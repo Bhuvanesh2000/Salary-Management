@@ -3,9 +3,20 @@ class EmployeesController < ApplicationController
 
   # GET /employees
   def index
-    @employees = Employee.all
+    page = (params[:page] || 0).to_i
+    page_size = (params[:pageSize] || 25).to_i    
+    offset = page * page_size
 
-    render json: @employees
+    # Ensure stable pagination by adding an explicit order
+    @employees = Employee.order(created_at: :desc).offset(offset).limit(page_size)
+    total_count = Employee.count
+
+    render json: {
+      data: @employees,
+      total: total_count,
+      page: page,
+      pageSize: page_size
+    }
   end
 
   # GET /employees/1
