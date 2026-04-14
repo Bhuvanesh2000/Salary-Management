@@ -6,7 +6,6 @@ import EditEmployeeModal from './EditEmployeeModal';
 
 function App() {
   const columns = [
-    { field: 'hash_id', headerName: 'ID', width: 120 },
     { field: 'full_name', headerName: 'Employee Name', flex: 1, minWidth: 200 },
     { field: 'email', headerName: 'Email', flex: 1, minWidth: 220 },
     { field: 'job_title', headerName: 'Job Title', width: 180 },
@@ -62,6 +61,37 @@ function App() {
     page: 0,
     pageSize: 10,
   });
+
+  const [metadata, setMetadata] = useState({ countries: [], job_titles: [] });
+  const [analyticsData, setAnalyticsData] = useState([]);
+  const [filterCountry, setFilterCountry] = useState('');
+  const [filterJobTitle, setFilterJobTitle] = useState('');
+
+  useEffect(() => {
+    fetch('http://localhost:5124/metadata')
+      .then(res => res.json())
+      .then(data => setMetadata(data))
+      .catch(console.error);
+  }, []);
+
+  const fetchAnalytics = useCallback(async () => {
+    try {
+      const qs = new URLSearchParams();
+      if (filterCountry) qs.append('country', filterCountry);
+      if (filterJobTitle) qs.append('job_title', filterJobTitle);
+      
+      const res = await fetch(`http://localhost:5124/analytics?${qs.toString()}`);
+      if (!res.ok) throw new Error('Analytics fetch failed');
+      const data = await res.json();
+      setAnalyticsData(data);
+    } catch(e) {
+      console.error(e);
+    }
+  }, [filterCountry, filterJobTitle]);
+
+  useEffect(() => {
+    fetchAnalytics();
+  }, [fetchAnalytics]);
 
   const fetchEmployees = useCallback(async () => {
     let active = true;
@@ -133,13 +163,63 @@ function App() {
       {/* Main Content */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-8 md:px-8">
         
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          {/* Stat Card 1 */}
-          <div className="bg-slate-800/50 border border-slate-700/50 rounded-2xl p-6 backdrop-blur-sm shadow-xl relative overflow-hidden flex justify-between items-center">
-            <h3 className="text-slate-400 text-sm font-medium">Active Employees</h3>
-            <p className="text-4xl font-bold text-indigo-400">{totalCount.toLocaleString()}</p>
+        {/* Analytics Header & Filters */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-4">
+          <h2 className="text-2xl font-bold text-white">Analytics Dashboard</h2>
+          <div className="flex gap-4">
+            <select
+              value={filterCountry}
+              onChange={(e) => setFilterCountry(e.target.value)}
+              className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-300 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="">All Countries</option>
+              {metadata.countries?.map?.(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select
+              value={filterJobTitle}
+              onChange={(e) => setFilterJobTitle(e.target.value)}
+              className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-slate-300 focus:outline-none focus:border-indigo-500"
+            >
+              <option value="">All Job Titles</option>
+              {metadata.job_titles?.map?.(j => <option key={j} value={j}>{j}</option>)}
+            </select>
           </div>
+        </div>
+
+        {/* Dynamic Analytics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          {analyticsData.map((stat, idx) => (
+            <div key={idx} className="bg-slate-800 border border-slate-700/50 rounded-2xl p-6 shadow-xl flex flex-col gap-2">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-lg font-bold text-white">{stat.country}</span>
+                <span className="text-xs font-medium px-2 py-1 bg-indigo-500/20 text-indigo-300 rounded-full">{stat.count} Employees</span>
+              </div>
+              
+              <div className="flex justify-between items-center text-sm border-b border-slate-700/50 pb-2">
+                <span className="text-slate-400">Min Salary</span>
+                <span className="font-medium text-slate-200">
+                  {new Intl.NumberFormat('en-US', { style: 'currency', currency: stat.currency || 'USD', maximumFractionDigits: 0 }).format(stat.min)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-sm border-b border-slate-700/50 pb-2">
+                <span className="text-slate-400">Avg Salary</span>
+                <span className="font-medium text-indigo-400">
+                  {new Intl.NumberFormat('en-US', { style: 'currency', currency: stat.currency || 'USD', maximumFractionDigits: 0 }).format(stat.avg)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-slate-400">Max Salary</span>
+                <span className="font-medium text-emerald-400">
+                  {new Intl.NumberFormat('en-US', { style: 'currency', currency: stat.currency || 'USD', maximumFractionDigits: 0 }).format(stat.max)}
+                </span>
+              </div>
+            </div>
+          ))}
+          {analyticsData.length === 0 && (
+            <div className="col-span-full p-8 text-center text-slate-400 border border-slate-700/50 rounded-2xl bg-slate-800/30">
+              No salary data available for the selected filters.
+            </div>
+          )}
         </div>
 
         {/* MUI Data Grid Section */}

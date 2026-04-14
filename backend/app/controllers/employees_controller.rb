@@ -32,6 +32,30 @@ class EmployeesController < ApplicationController
     }
   end
 
+  # GET /analytics
+  def analytics
+    query = Employee.all
+    query = query.where(country: params[:country]) if params[:country].present?
+    query = query.where(job_title: params[:job_title]) if params[:job_title].present?
+
+    groups = query.group(:country, :currency).select(
+      "country, currency, MIN(salary) as min_sal, MAX(salary) as max_sal, AVG(salary) as avg_sal, COUNT(*) as total_count"
+    )
+
+    results = groups.map do |g|
+      {
+        country: g.country,
+        currency: g.currency,
+        min: g.min_sal,
+        max: g.max_sal,
+        avg: g.avg_sal.to_f.round(2),
+        count: g.total_count
+      }
+    end
+
+    render json: results
+  end
+
   # GET /employees/1
   def show
     render json: @employee
